@@ -14,7 +14,8 @@ public class Colaborador {
     @Column(nullable = false)
     private String nome;
 
-    @Email(message = "O E-mail é obrigatório!")
+    @NotBlank(message = "O e-mail é obrigatório!")
+    @Email(message = "Formato de e-mail inválido!")
     @Column(nullable = false, unique = true)
     private String email;
 

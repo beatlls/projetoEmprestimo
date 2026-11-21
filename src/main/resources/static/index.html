@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Empréstimo de Equipamentos</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .header-links {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .header-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.35rem 0.75rem;
+            border: 1px solid #334155;
+            border-radius: 6px;
+        }
+
+        .header-links a:hover {
+            background: #1e293b;
+            color: #ffffff;
+        }
+
+        .status-pill {
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .status-pill.up {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            padding: 0 1rem 3rem;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+        }
+
+        .kpi-card span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi-card strong {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        #alerta {
+            display: none;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        #alerta.sucesso {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: #bbf7d0;
+        }
+
+        #alerta.erro {
+            display: block;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.85rem;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #ffffff;
+            color: var(--text);
+        }
+
+        .field input:disabled {
+            background: #f1f5f9;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        button.btn {
+            padding: 0.55rem 1rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2;
+        }
+
+        .btn-success {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: #bbf7d0;
+        }
+
+        .btn-success:hover {
+            background: #dcfce7;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.65rem;
+            font-size: 0.8rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.88rem;
+        }
+
+        .filters select {
+            padding: 0.4rem 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.7rem 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .badge-ok {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge-warn {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 1.5rem;
+        }
+
+        #historico-box {
+            display: none;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Controle de Empréstimo de Equipamentos</h1>
+    <div class="header-links">
+        <span id="api-status" class="status-pill">API: verificando...</span>
+        <a href="/swagger-ui/index.html" target="_blank">Swagger UI</a>
+        <a href="/actuator/health" target="_blank">Actuator</a>
+    </div>
+</header>
+
+<main>
+    <section class="kpis">
+        <div class="kpi-card">
+            <span>Equipamentos</span>
+            <strong id="kpi-total-eq">0</strong>
+        </div>
+        <div class="kpi-card">
+            <span>Disponíveis</span>
+            <strong id="kpi-disp-eq">0</strong>
+        </div>
+        <div class="kpi-card">
+            <span>Empréstimos Ativos</span>
+            <strong id="kpi-ativos-emp">0</strong>
+        </div>
+        <div class="kpi-card">
+            <span>Em Atraso</span>
+            <strong id="kpi-atrasados-emp">0</strong>
+        </div>
+    </section>
+
+    <div id="alerta"></div>
+
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="equipamentos">Equipamentos</button>
+        <button class="tab-btn" data-tab="colaboradores">Colaboradores</button>
+        <button class="tab-btn" data-tab="emprestimos">Empréstimos</button>
+    </nav>
+
+    <section id="tab-equipamentos" class="tab-panel active">
+        <div class="card">
+            <h2 id="eq-form-titulo">Cadastrar Equipamento</h2>
+            <form id="form-equipamento" class="form-grid">
+                <div class="field">
+                    <label for="eq-patrimonio">Patrimônio</label>
+                    <input type="text" id="eq-patrimonio" placeholder="Ex.: NB-001" required>
+                </div>
+                <div class="field">
+                    <label for="eq-nome">Nome</label>
+                    <input type="text" id="eq-nome" placeholder="Ex.: Notebook Dell" required>
+                </div>
+                <div class="field">
+                    <label for="eq-tipo">Tipo</label>
+                    <select id="eq-tipo" required>
+                        <option value="NOTEBOOK">Notebook</option>
+                        <option value="MONITOR">Monitor</option>
+                        <option value="HEADSET">Headset</option>
+                    </select>
+                </div>
+                <div class="actions">
+                    <button type="submit" id="eq-submit-btn" class="btn btn-primary">Cadastrar</button>
+                    <button type="button" id="eq-cancel-btn" class="btn btn-secondary" style="display:none;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <h2>Equipamentos Cadastrados</h2>
+                <div class="filters">
+                    <select id="filtro-eq-tipo">
+                        <option value="">Todos os tipos</option>
+                        <option value="NOTEBOOK">Notebook</option>
+                        <option value="MONITOR">Monitor</option>
+                        <option value="HEADSET">Headset</option>
+                    </select>
+                    <select id="filtro-eq-disp">
+                        <option value="">Todas as disponibilidades</option>
+                        <option value="true">Disponíveis</option>
+                        <option value="false">Indisponíveis</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patrimônio</th>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody-equipamentos"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-colaboradores" class="tab-panel">
+        <div class="card">
+            <h2>Cadastrar Colaborador</h2>
+            <form id="form-colaborador" class="form-grid">
+                <div class="field">
+                    <label for="col-nome">Nome</label>
+                    <input type="text" id="col-nome" placeholder="Ex.: Ana Souza" required>
+                </div>
+                <div class="field">
+                    <label for="col-email">E-mail</label>
+                    <input type="email" id="col-email" placeholder="ana@empresa.com" required>
+                </div>
+                <div class="field">
+                    <label for="col-cargo">Cargo</label>
+                    <input type="text" id="col-cargo" placeholder="Ex.: Analista">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Cadastrar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Pessoas Colaboradoras</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Cargo</th>
+                        <th>Histórico</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody-colaboradores"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="historico-box" class="card">
+            <div class="toolbar">
+                <h2 id="historico-titulo">Histórico de Empréstimos</h2>
+                <button type="button" id="fechar-historico" class="btn btn-secondary btn-sm">Fechar</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Equipamento</th>
+                        <th>Data Empréstimo</th>
+                        <th>Prazo Previsto</th>
+                        <th>Devolução</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody-historico"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-emprestimos" class="tab-panel">
+        <div class="card">
+            <h2>Novo Empréstimo</h2>
+            <form id="form-emprestimo" class="form-grid">
+                <div class="field">
+                    <label for="emp-equipamento">Equipamento</label>
+                    <select id="emp-equipamento" required></select>
+                </div>
+                <div class="field">
+                    <label for="emp-colaborador">Colaborador</label>
+                    <select id="emp-colaborador" required></select>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Registrar Empréstimo</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <h2>Empréstimos Registrados</h2>
+                <div class="filters">
+                    <label>
+                        <input type="checkbox" id="filtro-emp-atrasados">
+                        Mostrar apenas atrasados
+                    </label>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Equipamento</th>
+                        <th>Colaborador</th>
+                        <th>Saída</th>
+                        <th>Prazo</th>
+                        <th>Devolução</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody-emprestimos"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    let editandoEquipamentoId = null;
+    let cacheEquipamentos = [];
+    let cacheColaboradores = [];
+
+    function esc(valor) {
+        return String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function formatarData(iso) {
+        if (!iso) return "-";
+        const partes = iso.split("-");
+        return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
+    }
+
+    function mostrarAlerta(mensagem, tipo = "sucesso") {
+        const box = document.getElementById("alerta");
+        box.textContent = mensagem;
+        box.className = tipo;
+        clearTimeout(box._timer);
+        box._timer = setTimeout(() => {
+            box.className = "";
+            box.textContent = "";
+        }, 5000);
+    }
+
+    async function extrairErro(response) {
+        const texto = await response.text();
+        if (!texto) return `Erro HTTP ${response.status}`;
+        try {
+            const json = JSON.parse(texto);
+            if (typeof json === "string") return json;
+            if (json.message) return json.message;
+            if (json.mensagem) return json.mensagem;
+            if (json.erro) return json.erro;
+            const pares = Object.entries(json)
+                .filter(([k]) => !["timestamp", "status", "path", "trace"].includes(k))
+                .map(([k, v]) => `${k}: ${v}`);
+            if (pares.length) return pares.join(" | ");
+            return json.error || `Erro HTTP ${response.status}`;
+        } catch {
+            return texto;
+        }
+    }
+
+    async function api(url, opcoes = {}) {
+        const config = {
+            headers: { "Content-Type": "application/json" },
+            ...opcoes
+        };
+        const response = await fetch(url, config);
+        if (!response.ok) {
+            throw new Error(await extrairErro(response));
+        }
+        if (response.status === 204) return null;
+        const texto = await response.text();
+        return texto ? JSON.parse(texto) : null;
+    }
+
+    async function verificarSaude() {
+        const pill = document.getElementById("api-status");
+        try {
+            const dados = await api("/actuator/health");
+            if (dados && dados.status === "UP") {
+                pill.textContent = "API: UP";
+                pill.classList.add("up");
+                return;
+            }
+        } catch {}
+        pill.textContent = "API: offline";
+    }
+
+    async function atualizarKpis() {
+        try {
+            const [eqs, emps] = await Promise.all([
+                api("/equipamentos"),
+                api("/emprestimos")
+            ]);
+            cacheEquipamentos = eqs;
+            document.getElementById("kpi-total-eq").textContent = eqs.length;
+            document.getElementById("kpi-disp-eq").textContent = eqs.filter(e => e.disponivel).length;
+            document.getElementById("kpi-ativos-emp").textContent = emps.filter(e => !e.dataDevolucao).length;
+            document.getElementById("kpi-atrasados-emp").textContent = emps.filter(e => e.atrasado).length;
+            preencherSelectEquipamentos();
+        } catch {}
+    }
+
+    async function carregarEquipamentos() {
+        const tipo = document.getElementById("filtro-eq-tipo").value;
+        const disp = document.getElementById("filtro-eq-disp").value;
+        const params = new URLSearchParams();
+        if (tipo) params.append("tipo", tipo);
+        if (disp) params.append("disponivel", disp);
+        const query = params.toString() ? `?${params.toString()}` : "";
+
+        const lista = await api(`/equipamentos${query}`);
+        const tbody = document.getElementById("tbody-equipamentos");
+
+        if (!lista.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhum equipamento encontrado.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map(eq => `
+                <tr>
+                    <td>${eq.id}</td>
+                    <td>${esc(eq.patrimonio)}</td>
+                    <td>${esc(eq.nome)}</td>
+                    <td>${esc(eq.tipo)}</td>
+                    <td>
+                        <span class="badge ${eq.disponivel ? "badge-ok" : "badge-warn"}">
+                            ${eq.disponivel ? "Disponível" : "Emprestado"}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <button class="btn btn-secondary btn-sm" onclick="iniciarEdicao(${eq.id})">Editar</button>
+                        <button class="btn btn-danger btn-sm" onclick="removerEquipamento(${eq.id})">Remover</button>
+                    </td>
+                </tr>
+            `).join("");
+    }
+
+    function iniciarEdicao(id) {
+        const eq = cacheEquipamentos.find(item => item.id === id);
+        if (!eq) return;
+        editandoEquipamentoId = id;
+        document.getElementById("eq-form-titulo").textContent = `Editando Equipamento #${id}`;
+        document.getElementById("eq-patrimonio").value = eq.patrimonio;
+        document.getElementById("eq-patrimonio").disabled = true;
+        document.getElementById("eq-nome").value = eq.nome;
+        document.getElementById("eq-tipo").value = eq.tipo;
+        document.getElementById("eq-submit-btn").textContent = "Salvar Alterações";
+        document.getElementById("eq-cancel-btn").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelarEdicao() {
+        editandoEquipamentoId = null;
+        document.getElementById("eq-form-titulo").textContent = "Cadastrar Equipamento";
+        document.getElementById("form-equipamento").reset();
+        document.getElementById("eq-patrimonio").disabled = false;
+        document.getElementById("eq-submit-btn").textContent = "Cadastrar";
+        document.getElementById("eq-cancel-btn").style.display = "none";
+    }
+
+    async function removerEquipamento(id) {
+        try {
+            await api(`/equipamentos/${id}`, { method: "DELETE" });
+            mostrarAlerta("Equipamento removido com sucesso.");
+            await recarregarTudo();
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    }
+
+    async function carregarColaboradores() {
+        const lista = await api("/colaboradores");
+        cacheColaboradores = lista;
+        preencherSelectColaboradores();
+
+        const tbody = document.getElementById("tbody-colaboradores");
+        if (!lista.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum colaborador cadastrado.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map(col => `
+                <tr>
+                    <td>${col.id}</td>
+                    <td>${esc(col.nome)}</td>
+                    <td>${esc(col.email)}</td>
+                    <td>${esc(col.cargo || "-")}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="verHistorico(${col.id}, '${esc(col.nome).replace(/'/g, "\\'")}')">
+                            Ver Histórico
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+    }
+
+    async function verHistorico(id, nome) {
+        try {
+            const lista = await api(`/colaboradores/${id}/emprestimos`);
+            document.getElementById("historico-titulo").textContent = `Histórico de ${nome}`;
+            const tbody = document.getElementById("tbody-historico");
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhum empréstimo registrado para este colaborador.</td></tr>';
+            } else {
+                tbody.innerHTML = lista.map(emp => `
+                        <tr>
+                            <td>${emp.id}</td>
+                            <td>${esc(emp.equipamentoNome || `#${emp.equipamentoId}`)}</td>
+                            <td>${formatarData(emp.dataEmprestimo)}</td>
+                            <td>${formatarData(emp.dataPrevistaDevolucao)}</td>
+                            <td>${formatarData(emp.dataDevolucao)}</td>
+                            <td>${badgeStatusEmprestimo(emp)}</td>
+                        </tr>
+                    `).join("");
+            }
+            const box = document.getElementById("historico-box");
+            box.style.display = "block";
+            box.scrollIntoView({ behavior: "smooth" });
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    }
+
+    function badgeStatusEmprestimo(emp) {
+        if (emp.dataDevolucao) return '<span class="badge badge-ok">Devolvido</span>';
+        if (emp.atrasado) return '<span class="badge badge-danger">Atrasado</span>';
+        return '<span class="badge badge-warn">Em aberto</span>';
+    }
+
+    function preencherSelectEquipamentos() {
+        const select = document.getElementById("emp-equipamento");
+        if (!cacheEquipamentos.length) {
+            select.innerHTML = '<option value="">Cadastre um equipamento primeiro</option>';
+            return;
+        }
+        select.innerHTML = cacheEquipamentos.map(eq =>
+            `<option value="${eq.id}">${esc(eq.patrimonio)} - ${esc(eq.nome)} (${eq.disponivel ? "Disponível" : "Emprestado"})</option>`
+        ).join("");
+    }
+
+    function preencherSelectColaboradores() {
+        const select = document.getElementById("emp-colaborador");
+        if (!cacheColaboradores.length) {
+            select.innerHTML = '<option value="">Cadastre um colaborador primeiro</option>';
+            return;
+        }
+        select.innerHTML = cacheColaboradores.map(col =>
+            `<option value="${col.id}">${esc(col.nome)} (${esc(col.email)})</option>`
+        ).join("");
+    }
+
+    async function carregarEmprestimos() {
+        const apenasAtrasados = document.getElementById("filtro-emp-atrasados").checked;
+        const url = apenasAtrasados ? "/emprestimos?atrasados=true" : "/emprestimos";
+        const lista = await api(url);
+        const tbody = document.getElementById("tbody-emprestimos");
+
+        if (!lista.length) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhum empréstimo encontrado.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map(emp => `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>${esc(emp.equipamentoNome || `#${emp.equipamentoId}`)}</td>
+                    <td>${esc(emp.colaboradorNome || `#${emp.colaboradorId}`)}</td>
+                    <td>${formatarData(emp.dataEmprestimo)}</td>
+                    <td>${formatarData(emp.dataPrevistaDevolucao)}</td>
+                    <td>${formatarData(emp.dataDevolucao)}</td>
+                    <td>${badgeStatusEmprestimo(emp)}</td>
+                    <td>
+                        ${emp.dataDevolucao
+            ? "-"
+            : `<button class="btn btn-success btn-sm" onclick="devolverEmprestimo(${emp.id})">Devolver</button>`
+        }
+                    </td>
+                </tr>
+            `).join("");
+    }
+
+    async function devolverEmprestimo(id) {
+        try {
+            await api(`/emprestimos/${id}/devolucao`, { method: "PUT" });
+            mostrarAlerta("Devolução registrada com sucesso.");
+            await recarregarTudo();
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    }
+
+    async function recarregarTudo() {
+        await atualizarKpis();
+        await Promise.all([
+            carregarEquipamentos(),
+            carregarColaboradores(),
+            carregarEmprestimos()
+        ]);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        });
+    });
+
+    document.getElementById("form-equipamento").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const patrimonio = document.getElementById("eq-patrimonio").value.trim();
+        const nome = document.getElementById("eq-nome").value.trim();
+        const tipo = document.getElementById("eq-tipo").value;
+
+        try {
+            if (editandoEquipamentoId) {
+                await api(`/equipamentos/${editandoEquipamentoId}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ nome, tipo })
+                });
+                mostrarAlerta("Equipamento atualizado com sucesso.");
+                cancelarEdicao();
+            } else {
+                await api("/equipamentos", {
+                    method: "POST",
+                    body: JSON.stringify({ patrimonio, nome, tipo })
+                });
+                mostrarAlerta("Equipamento cadastrado com sucesso.");
+                e.target.reset();
+            }
+            await recarregarTudo();
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    });
+
+    document.getElementById("eq-cancel-btn").addEventListener("click", cancelarEdicao);
+    document.getElementById("filtro-eq-tipo").addEventListener("change", carregarEquipamentos);
+    document.getElementById("filtro-eq-disp").addEventListener("change", carregarEquipamentos);
+    document.getElementById("filtro-emp-atrasados").addEventListener("change", carregarEmprestimos);
+    document.getElementById("fechar-historico").addEventListener("click", () => {
+        document.getElementById("historico-box").style.display = "none";
+    });
+
+    document.getElementById("form-colaborador").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nome = document.getElementById("col-nome").value.trim();
+        const email = document.getElementById("col-email").value.trim();
+        const cargo = document.getElementById("col-cargo").value.trim();
+
+        try {
+            await api("/colaboradores", {
+                method: "POST",
+                body: JSON.stringify({ nome, email, cargo })
+            });
+            mostrarAlerta("Colaborador cadastrado com sucesso.");
+            e.target.reset();
+            await recarregarTudo();
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    });
+
+    document.getElementById("form-emprestimo").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const equipamentoId = Number(document.getElementById("emp-equipamento").value);
+        const colaboradorId = Number(document.getElementById("emp-colaborador").value);
+
+        if (!equipamentoId || !colaboradorId) {
+            mostrarAlerta("Cadastre ao menos um equipamento e um colaborador antes de emprestar.", "erro");
+            return;
+        }
+
+        try {
+            await api("/emprestimos", {
+                method: "POST",
+                body: JSON.stringify({ equipamentoId, colaboradorId })
+            });
+            mostrarAlerta("Empréstimo registrado com sucesso.");
+            await recarregarTudo();
+        } catch (erro) {
+            mostrarAlerta(erro.message, "erro");
+        }
+    });
+
+    verificarSaude();
+    recarregarTudo();
+</script>
+</body>
+</html>

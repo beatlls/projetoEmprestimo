@@ -1,7 +1,9 @@
 package com.example.projeto.controller;
 
-import com.example.projeto.model.Emprestimo;
+import com.example.projeto.dto.EmprestimoRequest;
+import com.example.projeto.dto.EmprestimoResponse;
 import com.example.projeto.service.EmprestimoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,24 +20,22 @@ public class EmprestimoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Emprestimo emprestar(@RequestParam Long equipamentoId, @RequestParam Long colaboradorId) {
-        return service.emprestar(equipamentoId, colaboradorId);
+    public EmprestimoResponse emprestar(@Valid @RequestBody EmprestimoRequest pedido) {
+        return service.emprestar(pedido);
     }
 
     @GetMapping
-    public List<Emprestimo> listar(@RequestParam(required = false) Boolean atrasados) {
+    public List<EmprestimoResponse> listar(@RequestParam(required = false) Boolean atrasados) {
         return service.listar(atrasados);
     }
 
     @GetMapping("/{id}")
-    public Emprestimo buscar(@PathVariable Long id) {
+    public EmprestimoResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
     @PutMapping("/{id}/devolucao")
-    public Emprestimo devolver(@PathVariable Long id) {
+    public EmprestimoResponse devolver(@PathVariable Long id) {
         return service.devolver(id);
     }
-
-
 }

@@ -1,9 +1,9 @@
 package com.example.projeto.controller;
 
+import com.example.projeto.dto.EmprestimoResponse;
 import com.example.projeto.model.Colaborador;
-import com.example.projeto.model.Emprestimo;import com.example.projeto.model.Equipamento;import com.example.projeto.service.ColaboradorService;
+import com.example.projeto.service.ColaboradorService;
 import com.example.projeto.service.EmprestimoService;
-import jakarta.servlet.ServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +14,6 @@ import java.util.List;
 @RequestMapping("/colaboradores")
 public class ColaboradorController {
     private final ColaboradorService colaboradorService;
-
     private final EmprestimoService emprestimoService;
 
     public ColaboradorController(ColaboradorService colaboradorService, EmprestimoService emprestimoService) {
@@ -29,7 +28,7 @@ public class ColaboradorController {
     }
 
     @GetMapping
-    public List<Colaborador> listar(){
+    public List<Colaborador> listar() {
         return colaboradorService.listar();
     }
 
@@ -39,8 +38,7 @@ public class ColaboradorController {
     }
 
     @GetMapping("/{id}/emprestimos")
-    public List<Emprestimo> listarDoColaborador(@PathVariable Long id) {
+    public List<EmprestimoResponse> listarDoColaborador(@PathVariable Long id) {
         return emprestimoService.listarDoColaborador(id);
     }
-
 }

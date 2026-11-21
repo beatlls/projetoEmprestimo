@@ -3,6 +3,7 @@ package com.example.projeto.controller;
 import com.example.projeto.model.Equipamento;
 import com.example.projeto.model.TipoEquipamento;
 import com.example.projeto.service.EquipamentoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,17 +30,18 @@ public class EquipamentoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipamento cadastrar(@RequestBody Equipamento equipamento) {
+    public Equipamento cadastrar(@Valid @RequestBody Equipamento equipamento) {
         return service.cadastrar(equipamento);
     }
 
-    @PutMapping("/id")
+    @PutMapping("/{id}")
     public Equipamento atualizar(@PathVariable Long id, @RequestBody Equipamento dados) {
         return service.atualizar(id, dados);
     }
 
-    @DeleteMapping("/id")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(@PathVariable Long id) {
-        service.remover(id);}
+        service.remover(id);
+    }
 }

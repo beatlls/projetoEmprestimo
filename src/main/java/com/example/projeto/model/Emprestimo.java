@@ -1,13 +1,11 @@
 package com.example.projeto.model;
 
 import com.example.projeto.exception.ConflitoException;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+@Entity
 public class Emprestimo {
     private static final int PRAZO_DIAS = 14;
 

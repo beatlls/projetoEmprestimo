@@ -1,5 +1,9 @@
 # Sistema de Empréstimo de Equipamentos
 
+<a href=“http://exemplo.com/“>Flex Grid</a>
+
+**LINK DO VÍDEO DO PROJETO:** https://youtu.be/OJJ9CK9F5ls
+
 [![CI](https://github.com/beatlls/projetoEmprestimo/actions/workflows/ci.yml/badge.svg)](https://github.com/beatlls/projetoEmprestimo/actions/workflows/ci.yml)
 
 Aplicação web e API REST em Spring Boot para controle de empréstimo de equipamentos corporativos (notebooks, monitores e headsets) para pessoas colaboradoras, substituindo planilhas manuais por um sistema com validação de regras de negócio, histórico de movimentações, detecção automática de atrasos e interface web integrada.
